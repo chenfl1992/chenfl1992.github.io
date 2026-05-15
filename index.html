@@ -570,15 +570,50 @@
   }
 
   // ========== Voices ==========
+  function getLangPriority(lang) {
+    if (!lang) return -1;
+    // zh-CN gets highest priority for same-name dedup
+    const l = lang.toLowerCase();
+    if (l === 'zh-cn' || l === 'zh-hans-cn' || l === 'zh_cn') return 10;
+    if (l === 'zh-tw' || l === 'zh-hk' || l === 'zh') return 8;
+    if (l.startsWith('zh')) return 7;
+    if (l.startsWith('en')) return 3;
+    if (l.startsWith('ja') || l.startsWith('ko')) return 2;
+    return 1;
+  }
+
+  function detectGender(name, uri) {
+    const n = (name + ' ' + uri).toLowerCase();
+    if (/\b(female|girl|woman|feminine|xian|premium)\b/.test(n)) return '♀';
+    if (/\b(male|boy|man|masculine)\b/.test(n)) return '♂';
+    return '🎤';
+  }
+
   function populateVoices() {
-    const voices = synth.getVoices();
+    const allVoices = synth.getVoices();
     voiceGrid.innerHTML = '';
-    if (voices.length === 0) {
+    if (allVoices.length === 0) {
       voiceGrid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:12px;color:var(--text3);font-size:13px;">正在加载声音列表…</div>';
       return;
     }
 
-    // Group: Chinese first, then others
+    // Deduplicate by voice name, keeping the best lang variant
+    const voiceMap = new Map();
+    for (const v of allVoices) {
+      const key = v.name.trim();
+      if (!voiceMap.has(key)) {
+        voiceMap.set(key, v);
+      } else {
+        const existing = voiceMap.get(key);
+        if (getLangPriority(v.lang) > getLangPriority(existing.lang)) {
+          voiceMap.set(key, v);
+        }
+      }
+    }
+
+    const voices = Array.from(voiceMap.values());
+
+    // Sort: Chinese first
     const zh = voices.filter(v => v.lang && v.lang.startsWith('zh'));
     const other = voices.filter(v => !v.lang || !v.lang.startsWith('zh'));
     const sorted = [...zh, ...other];
@@ -592,13 +627,12 @@
       const div = document.createElement('div');
       div.className = 'voice-item' + (v.name === currentVoiceName ? ' selected' : '');
       div.dataset.name = v.name;
-      const gender = v.name.toLowerCase().includes('female') || v.name.toLowerCase().includes('girl') ? '♀' :
-                     v.name.toLowerCase().includes('male') || v.name.toLowerCase().includes('boy') ? '♂' : '🎤';
+      const gender = detectGender(v.name, v.voiceURI);
       div.innerHTML = `
         <div class="vicon">${gender}</div>
         <div class="vinfo">
-          <div class="vname">${v.name}</div>
-          <div class="vlang">${v.lang}</div>
+          <div class="vname">${escapeHtml(v.name)}</div>
+          <div class="vlang">${v.lang || '未知'}</div>
         </div>
         <button class="preview-btn" title="试听">▶</button>
       `;
@@ -606,10 +640,13 @@
         if (e.target.closest('.preview-btn')) return;
         selectVoice(v.name);
       });
-      div.querySelector('.preview-btn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        previewVoice(v.name);
-      });
+      const previewBtn = div.querySelector('.preview-btn');
+      if (previewBtn) {
+        previewBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          previewVoice(v.name);
+        });
+      }
       voiceGrid.appendChild(div);
     });
 
@@ -639,6 +676,12 @@
     }
   }
 
+  // Simple HTML escape for voice names (some contain <>&)
+  function escapeHtml(str) {
+    const map = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
+    return str.replace(/[&<>"']/g, ch => map[ch]);
+  }
+
   function selectVoice(name) {
     currentVoiceName = name;
     localStorage.setItem('tts-voice', name);
@@ -653,13 +696,25 @@
   function previewVoice(name) {
     if (previewTimer) { clearTimeout(previewTimer); synth.cancel(); }
     const v = synth.getVoices().find(vv => vv.name === name);
-    if (!v) return;
+    if (!v) { showToast('❌ 未找到该声音'); return; }
     const u = new SpeechSynthesisUtterance('你好，欢迎使用文字转语音工具。');
     u.voice = v;
     u.rate = 0.9;
-    u.lang = 'zh-CN';
+    u.lang = v.lang && v.lang.startsWith('zh') ? v.lang : 'zh-CN';
+    let started = false;
+    const tId = setTimeout(() => {
+      if (!started) {
+        synth.cancel();
+        showToast('⚠️ 该声音目前不可用（可能未下载），请换一个试试');
+        voiceDisplay.textContent = '';
+        previewTimer = null;
+      }
+    }, 3000);
+    u.onstart = () => { started = true; };
+    u.onend = () => { clearTimeout(tId); previewTimer = null; };
+    u.onerror = () => { clearTimeout(tId); showToast('❌ 该声音无法使用'); previewTimer = null; };
     synth.speak(u);
-    previewTimer = setTimeout(() => { synth.cancel(); previewTimer = null; }, 4000);
+    previewTimer = tId;
   }
 
   // ========== Tab switching ==========
