@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>在线文字转语音 - 免费工具</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    background: #f0f2f5;
+    color: #333;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin-bottom: 8px;
+  }
+  header p {
+    font-size: 15px;
+    color: #666;
+  }
+  .main-card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    padding: 32px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  textarea {
+    width: 100%;
+    height: 200px;
+    padding: 16px;
+    border: 1.5px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 15px;
+    line-height: 1.6;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+    font-family: inherit;
+  }
+  textarea:focus { border-color: #4a90d9; }
+  textarea::placeholder { color: #aaa; }
+  .char-count {
+    text-align: right;
+    font-size: 13px;
+    color: #999;
+    margin-top: 6px;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 24px 0 20px;
+    align-items: center;
+  }
+  .btn {
+    padding: 10px 28px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-primary {
+    background: #4a90d9;
+    color: #fff;
+  }
+  .btn-primary:hover { background: #357abd; }
+  .btn-primary:disabled { background: #a0c4e8; cursor: not-allowed; }
+  .btn-secondary {
+    background: #e8e8e8;
+    color: #555;
+  }
+  .btn-secondary:hover { background: #d5d5d5; }
+  .btn-secondary:disabled { background: #f0f0f0; color: #bbb; cursor: not-allowed; }
+  .btn-danger {
+    background: #e74c3c;
+    color: #fff;
+  }
+  .btn-danger:hover { background: #c0392b; }
+  .btn-danger:disabled { background: #f0a8a0; cursor: not-allowed; }
+  .btn-success {
+    background: #27ae60;
+    color: #fff;
+  }
+  .btn-success:hover { background: #219a52; }
+  .settings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    padding: 16px 0;
+    border-top: 1px solid #f0f0f0;
+    border-bottom: 1px solid #f0f0f0;
+    margin-bottom: 20px;
+  }
+  .setting-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .setting-item label {
+    font-size: 14px;
+    color: #555;
+    white-space: nowrap;
+    min-width: 40px;
+  }
+  .setting-item select {
+    padding: 6px 12px;
+    border: 1.5px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+    background: #fff;
+    cursor: pointer;
+  }
+  .setting-item select:focus { border-color: #4a90d9; }
+  .setting-item input[type="range"] {
+    width: 120px;
+    accent-color: #4a90d9;
+    cursor: pointer;
+  }
+  .value-label {
+    font-size: 13px;
+    color: #888;
+    min-width: 28px;
+    text-align: center;
+  }
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    margin-top: auto;
+    font-size: 14px;
+    color: #666;
+  }
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #bbb;
+    flex-shrink: 0;
+  }
+  .status-dot.active { background: #27ae60; animation: pulse 1.2s infinite; }
+  .status-dot.paused { background: #f39c12; }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  .progress-wrap {
+    width: 100%;
+    height: 4px;
+    background: #eee;
+    border-radius: 2px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #4a90d9, #67b8f7);
+    border-radius: 2px;
+    transition: width 0.15s;
+  }
+  .ad-placeholder {
+    margin-top: 24px;
+    padding: 20px;
+    background: #fafafa;
+    border: 1.5px dashed #ddd;
+    border-radius: 10px;
+    text-align: center;
+    color: #bbb;
+    font-size: 13px;
+  }
+  .ad-placeholder span { display: block; margin-top: 4px; }
+  footer {
+    text-align: center;
+    padding: 20px;
+    color: #999;
+    font-size: 13px;
+  }
+  .highlight-word {
+    background: #fff3cd;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+  @media (max-width: 600px) {
+    .container { padding: 20px 12px; }
+    .main-card { padding: 20px; }
+    header h1 { font-size: 22px; }
+    .controls { gap: 8px; }
+    .btn { padding: 8px 18px; font-size: 14px; }
+    .settings { gap: 14px; }
+    .setting-item input[type="range"] { width: 90px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🔊 在线文字转语音</h1>
+    <p>免费 · 无需下载 · 浏览器直接朗读</p>
+  </header>
+
+  <div class="main-card">
+    <!-- 进度条 -->
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- 输入区 -->
+    <textarea id="textInput" placeholder="在这里输入或粘贴文字，点击「开始朗读」即可播放…&#10;&#10;支持中文、英文，最长 5000 字。">你好，欢迎使用在线文字转语音工具。这是一个完全免费的网页工具，无需下载任何软件，打开浏览器就能用。你可以调节语速、选择声音，快来试试吧！</textarea>
+    <div class="char-count">
+      字数：<span id="charCount">67</span> / 5000
+    </div>
+
+    <!-- 设置区 -->
+    <div class="settings">
+      <div class="setting-item">
+        <label>语速</label>
+        <input type="range" id="rateSlider" min="0.5" max="2" step="0.05" value="1">
+        <span class="value-label" id="rateValue">1.0x</span>
+      </div>
+      <div class="setting-item">
+        <label>音调</label>
+        <input type="range" id="pitchSlider" min="0.5" max="2" step="0.05" value="1">
+        <span class="value-label" id="pitchValue">1.0</span>
+      </div>
+      <div class="setting-item">
+        <label>声音</label>
+        <select id="voiceSelect">
+          <option value="">默认声音</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- 控制按钮 -->
+    <div class="controls">
+      <button class="btn btn-primary" id="btnPlay">▶ 开始朗读</button>
+      <button class="btn btn-secondary" id="btnPause" disabled>⏸ 暂停</button>
+      <button class="btn btn-danger" id="btnStop" disabled>⏹ 停止</button>
+      <button class="btn btn-secondary" id="btnClear" style="margin-left:auto;">🗑 清空</button>
+    </div>
+
+    <!-- 状态栏 -->
+    <div class="status-bar">
+      <span class="status-dot" id="statusDot"></span>
+      <span id="statusText">就绪</span>
+      <span style="margin-left:auto;font-size:12px;color:#aaa;" id="voiceDisplay"></span>
+    </div>
+
+    <!-- 广告位 -->
+    <div class="ad-placeholder">
+      📢 广告位招租
+      <span>联系邮箱：your@email.com</span>
+    </div>
+  </div>
+
+  <footer>
+    纯前端工具 · 您的文字不会上传到服务器 · 数据安全
+  </footer>
+</div>
+
+<script>
+(function() {
+  const textInput   = document.getElementById('textInput');
+  const charCount   = document.getElementById('charCount');
+  const progressBar = document.getElementById('progressBar');
+  const btnPlay     = document.getElementById('btnPlay');
+  const btnPause    = document.getElementById('btnPause');
+  const btnStop     = document.getElementById('btnStop');
+  const btnClear    = document.getElementById('btnClear');
+  const rateSlider  = document.getElementById('rateSlider');
+  const rateValue   = document.getElementById('rateValue');
+  const pitchSlider = document.getElementById('pitchSlider');
+  const pitchValue  = document.getElementById('pitchValue');
+  const voiceSelect = document.getElementById('voiceSelect');
+  const statusDot   = document.getElementById('statusDot');
+  const statusText  = document.getElementById('statusText');
+  const voiceDisplay= document.getElementById('voiceDisplay');
+
+  const MAX_CHARS = 5000;
+  let utterances = [];     // 分段后的 Utterance 数组
+  let currentIdx = 0;
+  let isSpeaking = false;
+  let isPaused   = false;
+  let synth = window.speechSynthesis;
+
+  /* ---------- 字数统计 ---------- */
+  textInput.addEventListener('input', updateCharCount);
+  function updateCharCount() {
+    let len = textInput.value.length;
+    if (len > MAX_CHARS) {
+      textInput.value = textInput.value.substring(0, MAX_CHARS);
+      len = MAX_CHARS;
+    }
+    charCount.textContent = len;
+  }
+  updateCharCount();
+
+  /* ---------- 声音列表 ---------- */
+  function populateVoices() {
+    const voices = synth.getVoices();
+    const currentVal = voiceSelect.value;
+    voiceSelect.innerHTML = '<option value="">默认声音</option>';
+    // 先放中文
+    const zhVoices = voices.filter(v => v.lang && v.lang.startsWith('zh'));
+    const otherVoices = voices.filter(v => !v.lang || !v.lang.startsWith('zh'));
+    [...zhVoices, ...otherVoices].forEach(v => {
+      const opt = document.createElement('option');
+      opt.value = v.name;
+      opt.textContent = `${v.name} (${v.lang})`;
+      voiceSelect.appendChild(opt);
+    });
+    // 尝试恢复选择
+    if (currentVal) {
+      for (let opt of voiceSelect.options) {
+        if (opt.value === currentVal) { voiceSelect.value = currentVal; break; }
+      }
+    }
+  }
+  populateVoices();
+  if (synth.onvoiceschanged !== undefined) {
+    synth.onvoiceschanged = populateVoices;
+  }
+
+  /* ---------- 滑块显示 ---------- */
+  rateSlider.addEventListener('input', () => { rateValue.textContent = parseFloat(rateSlider.value).toFixed(1) + 'x'; });
+  pitchSlider.addEventListener('input', () => { pitchValue.textContent = parseFloat(pitchSlider.value).toFixed(1); });
+
+  /* ---------- 分段 ---------- */
+  function splitText(text) {
+    const maxLen = 200;
+    const parts = [];
+    let i = 0;
+    // 按句号/问号/感叹号/换行分割
+    const sentences = text.match(/[^。！？\n]+[。！？\n]?/g) || [text];
+    let buffer = '';
+    for (let s of sentences) {
+      if ((buffer + s).length > maxLen && buffer.length > 0) {
+        parts.push(buffer.trim());
+        buffer = s;
+      } else {
+        buffer += s;
+      }
+    }
+    if (buffer.trim()) parts.push(buffer.trim());
+    return parts;
+  }
+
+  /* ---------- 朗读 ---------- */
+  function startSpeaking(text) {
+    cancelAll();
+    if (!text.trim()) { setStatus('就绪', ''); return; }
+
+    const parts = splitText(text);
+    const rate = parseFloat(rateSlider.value);
+    const pitch = parseFloat(pitchSlider.value);
+    const selectedVoice = voiceSelect.value;
+
+    utterances = parts.map((part, idx) => {
+      const u = new SpeechSynthesisUtterance(part);
+      u.rate = rate;
+      u.pitch = pitch;
+      if (selectedVoice) {
+        const found = synth.getVoices().find(v => v.name === selectedVoice);
+        if (found) u.voice = found;
+      }
+      u.lang = 'zh-CN';
+
+      u.onstart = () => {
+        currentIdx = idx;
+        updateProgress(idx);
+        setStatus('朗读中…', 'active');
+        updateButtons(true, false);
+      };
+      u.onend = () => {
+        if (idx < parts.length - 1) {
+          // 继续下一段
+        } else {
+          // 全部结束
+          finishPlayback();
+        }
+      };
+      u.onerror = (e) => {
+        console.warn('语音错误', e);
+        if (idx < parts.length - 1) {
+          // 跳过这一段继续
+        } else {
+          finishPlayback();
+        }
+      };
+      return u;
+    });
+
+    currentIdx = 0;
+    isSpeaking = true;
+    isPaused = false;
+    synth.speak(utterances[0]);
+    setStatus('朗读中…', 'active');
+    updateButtons(true, false);
+
+    // 声音名称展示
+    if (selectedVoice) {
+      const v = synth.getVoices().find(vv => vv.name === selectedVoice);
+      voiceDisplay.textContent = v ? `${v.name}` : '';
+    } else {
+      voiceDisplay.textContent = '';
+    }
+  }
+
+  function finishPlayback() {
+    isSpeaking = false;
+    isPaused = false;
+    setStatus('朗读完成 ✓', '');
+    updateButtons(false, false);
+    updateProgress(-1);
+    voiceDisplay.textContent = '';
+  }
+
+  /* ---------- 暂停 / 恢复 ---------- */
+  function togglePause() {
+    if (isPaused) {
+      synth.resume();
+      isPaused = false;
+      setStatus('朗读中…', 'active');
+      btnPause.textContent = '⏸ 暂停';
+      btnPause.className = 'btn btn-secondary';
+    } else {
+      synth.pause();
+      isPaused = true;
+      setStatus('已暂停', 'paused');
+      btnPause.textContent = '▶ 继续';
+      btnPause.className = 'btn btn-primary';
+    }
+  }
+
+  /* ---------- 停止 ---------- */
+  function stopSpeaking() {
+    cancelAll();
+    isSpeaking = false;
+    isPaused = false;
+    setStatus('已停止', '');
+    updateButtons(false, false);
+    updateProgress(-1);
+    btnPause.textContent = '⏸ 暂停';
+    btnPause.className = 'btn btn-secondary';
+    voiceDisplay.textContent = '';
+  }
+
+  function cancelAll() {
+    synth.cancel();
+  }
+
+  /* ---------- UI 更新 ---------- */
+  function updateButtons(speaking, paused) {
+    btnPlay.disabled = speaking;
+    btnPause.disabled = !speaking;
+    btnStop.disabled = !speaking;
+    if (!speaking) {
+      btnPause.textContent = '⏸ 暂停';
+      btnPause.className = 'btn btn-secondary';
+    }
+  }
+
+  function setStatus(text, type) {
+    statusText.textContent = text;
+    statusDot.className = 'status-dot' + (type ? ' ' + type : '');
+  }
+
+  function updateProgress(idx) {
+    if (idx < 0 || utterances.length === 0) {
+      progressBar.style.width = '0%';
+      return;
+    }
+    const pct = ((idx + 1) / utterances.length) * 100;
+    progressBar.style.width = pct + '%';
+  }
+
+  /* ---------- 按钮绑定 ---------- */
+  btnPlay.addEventListener('click', () => {
+    const text = textInput.value.trim();
+    if (!text) {
+      textInput.focus();
+      textInput.style.borderColor = '#e74c3c';
+      setTimeout(() => textInput.style.borderColor = '#e0e0e0', 800);
+      return;
+    }
+    startSpeaking(text);
+  });
+
+  btnPause.addEventListener('click', togglePause);
+
+  btnStop.addEventListener('click', stopSpeaking);
+
+  btnClear.addEventListener('click', () => {
+    stopSpeaking();
+    textInput.value = '';
+    updateCharCount();
+    textInput.focus();
+  });
+
+  /* ---------- 中途修改滑块后，不影响正在朗读（新起效需要重读） ---------- */
+  /* 这里不做热更新，保持简单：用户可暂停修改后再按播放 */
+
+  /* ---------- 键盘快捷键 ---------- */
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey) {
+      if (e.key === 'Enter') { e.preventDefault(); btnPlay.click(); }
+      if (e.key === '.') { e.preventDefault(); btnPause.click(); }
+    }
+  });
+
+  console.log('🔊 文字转语音工具已加载');
+})();
+</script>
+</body>
+</html>
