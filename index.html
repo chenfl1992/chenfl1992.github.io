@@ -2,1204 +2,513 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>文字转语音 - 免费在线工具</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Content Factory — 多平台爆款生成器</title>
 <style>
-  :root {
-    --bg: #f5f6fa;
-    --card: #fff;
-    --text: #1a1a2e;
-    --text2: #666;
-    --text3: #999;
-    --border: #e8e8e8;
-    --primary: #4a7cf7;
-    --primary-hover: #3a66d8;
-    --primary-light: #eef1ff;
-    --danger: #e74c3c;
-    --success: #27ae60;
-    --warning: #f39c12;
-    --shadow: 0 2px 16px rgba(0,0,0,0.06);
-    --radius: 14px;
-    --radius-sm: 8px;
-  }
-  .dark {
-    --bg: #1a1a2e;
-    --card: #232342;
-    --text: #e8e8f0;
-    --text2: #aaaac0;
-    --text3: #7777a0;
-    --border: #333360;
-    --primary: #5b8def;
-    --primary-hover: #4a7cf7;
-    --primary-light: #2a2a4a;
-    --danger: #ff6b6b;
-    --success: #2ecc71;
-    --shadow: 0 2px 16px rgba(0,0,0,0.3);
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    transition: background 0.3s, color 0.3s;
-  }
-  .container { max-width: 840px; margin: 0 auto; padding: 16px 16px 80px; }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f5f5f5;--surface:#fff;--border:#e0e0e0;--text:#1a1a1a;--text-muted:#888;--radius:12px;--shadow:0 2px 12px rgba(0,0,0,.06)}
+html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.6;color:var(--text);background:var(--bg)}
+.app{display:flex;flex-direction:column;height:100vh}
+.header{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0}
+.header h1{font-size:18px;font-weight:700}.header h1 span{color:#6c5ce7}
+.header-extra{display:flex;align-items:center;gap:12px}
+.settings-btn{background:none;border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px;color:var(--text-muted);font-family:inherit}
+.settings-btn:hover{border-color:#6c5ce7;color:#6c5ce7}
+.main{flex:1;display:flex;overflow:hidden;gap:1px;background:var(--border)}
+.panel-left{width:40%;min-width:380px;display:flex;flex-direction:column;background:var(--surface)}
+.panel-right{flex:1;display:flex;flex-direction:column;background:var(--surface);min-width:360px}
+.panel-header{padding:12px 16px;font-size:13px;font-weight:600;color:var(--text-muted);border-bottom:1px solid var(--border);flex-shrink:0}
+.panel-body{flex:1;padding:12px;display:flex;flex-direction:column}
+.input-title{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius);font-size:14px;outline:none;margin-bottom:8px}
+.input-title:focus{border-color:#6c5ce7}
+.input-content{flex:1;width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius);font-size:14px;outline:none;resize:none;font-family:inherit;line-height:1.7}
+.input-content:focus{border-color:#6c5ce7}
+.char-count{text-align:right;font-size:12px;color:var(--text-muted);padding:4px 4px 8px}
+.platform-bar{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 0 8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:8px 16px;border-radius:var(--radius);border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;font-family:inherit}
+.btn:hover{border-color:#6c5ce7;color:#6c5ce7}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-wechat{border-color:#07c160;color:#07c160}
+.btn-wechat:hover{background:#e6fff0}
+.btn-toutiao{border-color:#d43c33;color:#d43c33}
+.btn-toutiao:hover{background:#ffece9}
+.btn-xhs{border-color:#ff2442;color:#ff2442}
+.btn-xhs:hover{background:#ffe5ea}
+.btn-video{border-color:#8e44ad;color:#8e44ad}
+.btn-video:hover{background:#f3e8ff}
+.preview-area{flex:1;overflow-y:auto;padding:16px 20px;line-height:1.8}
+.preview-area.empty{display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:15px}
+.preview-area .platform-tag{display:inline-block;padding:3px 10px;border-radius:6px;font-size:12px;font-weight:600;margin-bottom:12px}
+.tag-wechat{background:#e6fff0;color:#07c160}
+.tag-toutiao{background:#ffece9;color:#d43c33}
+.tag-xhs{background:#ffe5ea;color:#ff2442}
+.tag-video{background:#f3e8ff;color:#8e44ad}
+.preview-area pre{white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.8}
+.slide-card{border:1px solid var(--border);border-radius:var(--radius);padding:12px;margin-bottom:10px}
+.slide-card .slide-idx{font-size:11px;color:var(--text-muted);margin-bottom:4px}
+.video-card{background:#f3e8ff;border-radius:var(--radius);padding:16px;margin-top:12px;line-height:1.8}
+.video-card ol{margin:10px 0;padding-left:20px}
+.video-card li{font-size:13px;line-height:2}
+.video-card code{background:rgba(108,92,231,.08);padding:2px 6px;border-radius:4px;font-size:12px}
+.xhs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin:12px 0}
+.xhs-card{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.xhs-card .card-img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#f0f0f0}
+.xhs-card .card-text{padding:8px;font-size:12px;line-height:1.5}
+.status-bar{display:flex;align-items:center;gap:8px;padding:8px 16px;border-top:1px solid var(--border);font-size:12px;color:var(--text-muted)}
+.spinner{width:14px;height:14px;border:2px solid var(--border);border-top-color:#6c5ce7;border-radius:50%;animation:spin .6s linear infinite;display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:10px 20px;border-radius:var(--radius);font-size:13px;opacity:0;transition:opacity .3s;z-index:999;pointer-events:none}
+.toast.show{opacity:1}
 
-  /* Header */
-  .header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 12px 0 20px;
-  }
-  .header-left { display: flex; align-items: center; gap: 10px; }
-  .header-left .logo {
-    width: 36px; height: 36px; background: var(--primary);
-    border-radius: 10px; display: flex; align-items: center; justify-content: center;
-    font-size: 20px; color: #fff;
-  }
-  .header-left h1 { font-size: 20px; font-weight: 700; }
-  .header-actions { display: flex; gap: 8px; }
-  .icon-btn {
-    width: 36px; height: 36px; border-radius: 50%; border: none;
-    background: var(--card); color: var(--text2); cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 18px; box-shadow: var(--shadow); transition: 0.2s;
-  }
-  .icon-btn:hover { background: var(--primary-light); color: var(--primary); }
-  .icon-btn.active { background: var(--primary); color: #fff; }
-
-  /* Card */
-  .card {
-    background: var(--card); border-radius: var(--radius);
-    box-shadow: var(--shadow); padding: 24px; margin-bottom: 16px;
-    transition: background 0.3s;
-  }
-  .card-title {
-    font-size: 14px; font-weight: 600; color: var(--text2);
-    margin-bottom: 12px; display: flex; align-items: center; gap: 6px;
-  }
-
-  /* Tab bar */
-  .tab-bar {
-    display: flex; background: var(--bg); border-radius: var(--radius-sm);
-    padding: 3px; margin-bottom: 16px;
-  }
-  .tab-btn {
-    flex: 1; padding: 8px 12px; border: none; border-radius: 6px;
-    background: transparent; color: var(--text2); font-size: 13px; font-weight: 500;
-    cursor: pointer; transition: 0.2s;
-  }
-  .tab-btn.active { background: var(--card); color: var(--primary); box-shadow: var(--shadow); }
-
-  /* Text input */
-  .text-area-wrap { position: relative; }
-  textarea {
-    width: 100%; height: 200px; padding: 16px; border: 1.5px solid var(--border);
-    border-radius: 10px; font-size: 15px; line-height: 1.7;
-    resize: vertical; outline: none; transition: 0.2s;
-    background: var(--card); color: var(--text); font-family: inherit;
-  }
-  textarea:focus { border-color: var(--primary); }
-  .char-bar {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 8px 4px 0; font-size: 13px; color: var(--text3);
-  }
-  .char-bar .import-btn {
-    background: none; border: none; color: var(--primary); cursor: pointer;
-    font-size: 13px; display: flex; align-items: center; gap: 4px;
-  }
-  .char-bar .import-btn:hover { text-decoration: underline; }
-
-  /* Settings row */
-  .settings-grid {
-    display: grid; grid-template-columns: 1fr 1fr;
-    gap: 16px; margin-bottom: 16px;
-  }
-  .setting-group {
-    padding: 12px; background: var(--bg); border-radius: var(--radius-sm);
-  }
-  .setting-label {
-    display: flex; justify-content: space-between; align-items: center;
-    font-size: 13px; font-weight: 500; color: var(--text2); margin-bottom: 8px;
-  }
-  .setting-label .val { color: var(--primary); font-weight: 600; }
-  input[type="range"] {
-    width: 100%; height: 4px; -webkit-appearance: none; appearance: none;
-    background: var(--border); border-radius: 2px; outline: none;
-  }
-  input[type="range"]::-webkit-slider-thumb {
-    -webkit-appearance: none; width: 18px; height: 18px;
-    border-radius: 50%; background: var(--primary); cursor: pointer;
-    box-shadow: 0 1px 4px rgba(74,124,247,0.3);
-  }
-  .voice-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px;
-  }
-  .voice-item {
-    display: flex; align-items: center; gap: 8px;
-    padding: 8px 10px; background: var(--bg); border-radius: var(--radius-sm);
-    border: 1.5px solid transparent; cursor: pointer; transition: 0.2s;
-    font-size: 13px; position: relative;
-  }
-  .voice-item:hover { border-color: var(--border); }
-  .voice-item.selected {
-    border-color: var(--primary); background: var(--primary-light);
-  }
-  .voice-item .vicon {
-    width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 14px; background: var(--card); color: var(--text2);
-  }
-  .voice-item .vinfo { flex: 1; min-width: 0; }
-  .voice-item .vname { font-weight: 500; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .voice-item .vlang { font-size: 11px; color: var(--text3); }
-  .voice-item .preview-btn {
-    width: 24px; height: 24px; border-radius: 50%; border: none;
-    background: transparent; cursor: pointer; font-size: 14px;
-    display: flex; align-items: center; justify-content: center;
-    color: var(--text3); transition: 0.2s;
-  }
-  .voice-item .preview-btn:hover { background: var(--primary-light); color: var(--primary); }
-  .voice-more {
-    grid-column: 1 / -1; text-align: center;
-    padding: 6px; font-size: 12px; color: var(--primary); cursor: pointer;
-  }
-
-  /* Controls */
-  .controls {
-    display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap;
-  }
-  .ctrl-btn {
-    padding: 10px 22px; border: none; border-radius: var(--radius-sm);
-    font-size: 14px; font-weight: 600; cursor: pointer;
-    display: inline-flex; align-items: center; gap: 6px;
-    transition: 0.2s; white-space: nowrap;
-  }
-  .ctrl-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-  .ctrl-play { background: var(--primary); color: #fff; }
-  .ctrl-play:hover:not(:disabled) { background: var(--primary-hover); }
-  .ctrl-pause { background: var(--warning); color: #fff; }
-  .ctrl-pause:hover:not(:disabled) { background: #e67e22; }
-  .ctrl-stop { background: var(--danger); color: #fff; }
-  .ctrl-stop:hover:not(:disabled) { background: #c0392b; }
-  .ctrl-dl {
-    background: var(--success); color: #fff; margin-left: auto;
-  }
-  .ctrl-dl:hover:not(:disabled) { background: #219a52; }
-  .ctrl-dl:disabled { opacity: 0.4; }
-
-  /* Progress */
-  .progress-wrap {
-    height: 4px; background: var(--border); border-radius: 2px;
-    overflow: hidden; margin-bottom: 12px;
-  }
-  .progress-bar {
-    height: 100%; width: 0%; border-radius: 2px;
-    background: linear-gradient(90deg, var(--primary), #6ea5ff);
-    transition: width 0.3s;
-  }
-  .progress-info {
-    display: flex; justify-content: space-between;
-    font-size: 12px; color: var(--text3); margin-bottom: 12px;
-  }
-
-  /* Status bar */
-  .status-bar {
-    display: flex; align-items: center; gap: 8px;
-    padding: 10px 14px; background: var(--bg); border-radius: var(--radius-sm);
-    font-size: 13px; color: var(--text2); min-height: 40px;
-  }
-  .status-dot {
-    width: 8px; height: 8px; border-radius: 50%; background: var(--text3); flex-shrink: 0;
-  }
-  .status-dot.active { background: var(--success); animation: pulse 1s infinite; }
-  .status-dot.paused { background: var(--warning); }
-  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
-
-  /* Read display - shows current sentence with highlighting */
-  .read-display {
-    margin-bottom: 12px; min-height: 60px; display: none;
-  }
-  .read-display.active { display: block; }
-  .read-text {
-    padding: 14px; background: var(--bg); border-radius: var(--radius-sm);
-    font-size: 14px; line-height: 1.8; max-height: 120px; overflow-y: auto;
-  }
-  .read-text .word {
-    transition: background 0.15s, color 0.15s; border-radius: 2px; padding: 0 1px;
-  }
-  .read-text .word.current {
-    background: var(--primary); color: #fff; border-radius: 3px; padding: 1px 3px;
-  }
-  .read-text .word.done { color: var(--primary); }
-
-  /* Waveform */
-  .waveform { height: 40px; margin-bottom: 12px; display: none; }
-  .waveform.active { display: flex; align-items: center; gap: 2px; justify-content: center; }
-  .waveform .bar {
-    width: 3px; border-radius: 2px; background: var(--primary);
-    animation: waveAnim 0.8s ease-in-out infinite alternate;
-  }
-  .waveform .bar:nth-child(1) { height: 12px; animation-delay: 0s; }
-  .waveform .bar:nth-child(2) { height: 20px; animation-delay: 0.1s; }
-  .waveform .bar:nth-child(3) { height: 28px; animation-delay: 0.2s; }
-  .waveform .bar:nth-child(4) { height: 32px; animation-delay: 0.3s; }
-  .waveform .bar:nth-child(5) { height: 28px; animation-delay: 0.4s; }
-  .waveform .bar:nth-child(6) { height: 20px; animation-delay: 0.5s; }
-  .waveform .bar:nth-child(7) { height: 12px; animation-delay: 0.6s; }
-  @keyframes waveAnim { 0%{opacity:0.4;transform:scaleY(0.6)} 100%{opacity:1;transform:scaleY(1)} }
-
-  /* History */
-  .history-list { max-height: 300px; overflow-y: auto; }
-  .history-item {
-    display: flex; align-items: center; gap: 10px;
-    padding: 10px 0; border-bottom: 1px solid var(--border);
-    cursor: pointer; transition: 0.2s;
-  }
-  .history-item:last-child { border-bottom: none; }
-  .history-item:hover { opacity: 0.7; }
-  .history-item .htext {
-    flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    font-size: 13px;
-  }
-  .history-item .hmeta { font-size: 11px; color: var(--text3); white-space: nowrap; }
-  .history-item .hdel {
-    background: none; border: none; color: var(--text3); cursor: pointer; font-size: 16px;
-    padding: 2px;
-  }
-  .history-item .hdel:hover { color: var(--danger); }
-
-  /* Footer */
-  .footer {
-    text-align: center; padding: 20px 0;
-    font-size: 12px; color: var(--text3);
-  }
-
-  /* Toast */
-  .toast {
-    position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
-    background: var(--text); color: var(--card); padding: 10px 24px;
-    border-radius: 20px; font-size: 14px; opacity: 0; transition: 0.3s;
-    pointer-events: none; z-index: 999; white-space: nowrap;
-  }
-  .toast.show { opacity: 1; }
-
-  /* Modal */
-  .modal-overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.5);
-    z-index: 1000; display: none; align-items: center; justify-content: center;
-    padding: 20px;
-  }
-  .modal-overlay.show { display: flex; }
-  .modal {
-    background: var(--card); border-radius: var(--radius);
-    padding: 24px; max-width: 400px; width: 100%; max-height: 80vh; overflow-y: auto;
-  }
-  .modal h3 { font-size: 18px; margin-bottom: 12px; }
-  .modal p { font-size: 14px; color: var(--text2); margin-bottom: 16px; line-height: 1.6; }
-  .modal .mbtn {
-    width: 100%; padding: 12px; border: none; border-radius: var(--radius-sm);
-    font-size: 15px; font-weight: 600; cursor: pointer;
-  }
-  .modal .mbtn-primary { background: var(--primary); color: #fff; }
-  .modal .mbtn-primary:hover { background: var(--primary-hover); }
-  .modal .mbtn-sec { background: var(--bg); color: var(--text2); margin-top: 8px; }
-
-  /* Responsive */
-  @media (max-width: 600px) {
-    .container { padding: 12px 12px 80px; }
-    .card { padding: 16px; }
-    .settings-grid { grid-template-columns: 1fr; }
-    .voice-grid { grid-template-columns: 1fr; }
-    .controls { gap: 6px; }
-    .ctrl-btn { padding: 8px 14px; font-size: 13px; }
-    .ctrl-dl { margin-left: 0; }
-    .header-left h1 { font-size: 17px; }
-  }
-
-  /* Hidden file input */
-  #fileInput { display: none; }
-
-  /* Scrollbar styling */
-  ::-webkit-scrollbar { width: 4px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
-
-  /* Pulsing download icon */
-  @keyframes dlPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.15)} }
-  .ctrl-dl.recording { animation: dlPulse 0.8s infinite; }
+/* 设置弹窗 */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:1000;align-items:center;justify-content:center}
+.modal-overlay.active{display:flex}
+.modal{background:var(--surface);border-radius:16px;padding:24px;width:480px;max-width:90vw;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal h2{font-size:16px;margin-bottom:16px}
+.modal label{display:block;font-size:13px;margin-bottom:4px;color:var(--text-muted)}
+.modal input{width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:monospace;margin-bottom:12px}
+.modal input:focus{border-color:#6c5ce7;outline:none}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.modal-actions button{padding:8px 20px;border-radius:8px;border:1px solid var(--border);background:var(--surface);cursor:pointer;font-size:13px;font-family:inherit}
+.modal-actions .save-btn{background:#6c5ce7;color:#fff;border-color:#6c5ce7}
+.progress-bar{width:100%;height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:8px}
+.progress-bar .fill{height:100%;background:linear-gradient(90deg,#6c5ce7,#a29bfe);border-radius:2px;transition:width .3s;width:0%}
 </style>
 </head>
 <body>
-
-<div class="container">
-  <!-- Header -->
-  <div class="header">
-    <div class="header-left">
-      <div class="logo">🔊</div>
-      <h1>文字转语音</h1>
+<div class="app">
+  <header class="header">
+    <h1>📦 <span>Content Factory</span></h1>
+    <div class="header-extra">
+      <button class="settings-btn" onclick="showSettings()">⚙️ 设置</button>
+      <span style="font-size:12px;color:var(--text-muted)">纯静态版</span>
     </div>
-    <div class="header-actions">
-      <button class="icon-btn" id="btnHistory" title="历史记录">📋</button>
-      <button class="icon-btn" id="btnDarkMode" title="夜间模式">🌙</button>
-    </div>
-  </div>
-
-  <!-- Input Card -->
-  <div class="card">
-    <div class="tab-bar">
-      <button class="tab-btn active" data-tab="input">📝 文字输入</button>
-      <button class="tab-btn" data-tab="file">📁 导入文件</button>
-    </div>
-
-    <div id="tabInput" class="tab-content">
-      <div class="text-area-wrap">
-        <textarea id="textInput" placeholder="输入或粘贴文字，点击朗读按钮即可播放…&#10;&#10;支持中文、英文、符号，最长 10000 字。">你好，欢迎使用在线文字转语音工具！这是一个完全免费的网页工具，无需下载任何软件，打开浏览器就能用。你可以选择不同的声音、调节语速和音调，还可以下载为音频文件。快来试试吧！</textarea>
-      </div>
-      <div class="char-bar">
-        <button class="import-btn" id="btnImportFile">📂 导入文件</button>
-        <span>字数：<span id="charCount">67</span> / 10000</span>
-      </div>
-    </div>
-
-    <div id="tabFile" class="tab-content" style="display:none;">
-      <div style="text-align:center;padding:40px 20px;border:2px dashed var(--border);border-radius:10px;">
-        <div style="font-size:48px;margin-bottom:12px;">📄</div>
-        <p style="font-size:15px;color:var(--text2);margin-bottom:12px;">支持 .txt 格式文本文件</p>
-        <button class="ctrl-btn ctrl-play" id="btnFilePicker">选择文件</button>
-        <p style="font-size:12px;color:var(--text3);margin-top:10px;" id="fileStatus">未选择文件</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- Settings Card -->
-  <div class="card">
-    <div class="card-title">⚙️ 朗读设置</div>
-    <div class="settings-grid">
-      <div class="setting-group">
-        <div class="setting-label">语速 <span class="val" id="rateVal">1.0x</span></div>
-        <input type="range" id="rateSlider" min="0.3" max="2.5" step="0.05" value="1.0">
-        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-top:2px;">
-          <span>慢</span><span>正常</span><span>快</span>
-        </div>
-      </div>
-      <div class="setting-group">
-        <div class="setting-label">音调 <span class="val" id="pitchVal">1.0</span></div>
-        <input type="range" id="pitchSlider" min="0.5" max="2.0" step="0.05" value="1.0">
-        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-top:2px;">
-          <span>低沉</span><span>正常</span><span>尖锐</span>
+  </header>
+  <div class="main">
+    <div class="panel-left">
+      <div class="panel-header">📝 原文</div>
+      <div class="panel-body">
+        <input class="input-title" id="titleInput" placeholder="输入文章标题（可选）" maxlength="50">
+        <textarea class="input-content" id="contentInput" placeholder="粘贴文章内容到这里..."></textarea>
+        <div class="char-count"><span id="charCount">0</span> 字</div>
+        <div class="platform-bar">
+          <button class="btn btn-wechat" onclick="convert('wechat')">📣 公众号</button>
+          <button class="btn btn-toutiao" onclick="convert('toutiao')">🔥 头条号</button>
+          <button class="btn btn-xhs" onclick="convert('xiaohongshu')">📕 小红书</button>
+          <button class="btn btn-video" onclick="convert('video')">🎬 视频</button>
         </div>
       </div>
     </div>
-    <div class="card-title" style="margin-top:4px;">🎤 选择声音</div>
-    <div class="voice-grid" id="voiceGrid">
-      <!-- populated by JS -->
+    <div class="panel-right">
+      <div class="panel-header">
+        <span>📋 预览</span>
+        <span id="statusLabel" style="font-size:12px;color:var(--text-muted)">等待输入</span>
+      </div>
+      <div class="preview-area empty" id="preview">
+        <div>从左栏粘贴文章，点平台按钮开始生成</div>
+      </div>
+      <div class="status-bar" id="statusBar">
+        <div class="spinner" id="spinner"></div>
+        <span id="statusText">就绪</span>
+      </div>
     </div>
-  </div>
-
-  <!-- Player Card -->
-  <div class="card">
-    <!-- Waveform -->
-    <div class="waveform" id="waveform">
-      <div class="bar"></div><div class="bar"></div><div class="bar"></div>
-      <div class="bar"></div><div class="bar"></div><div class="bar"></div>
-      <div class="bar"></div>
-    </div>
-
-    <!-- Progress -->
-    <div class="progress-wrap">
-      <div class="progress-bar" id="progressBar"></div>
-    </div>
-    <div class="progress-info">
-      <span id="progressText">准备就绪</span>
-      <span id="voiceDisplay"></span>
-    </div>
-
-    <!-- Reading display with sentence highlighting -->
-    <div class="read-display" id="readDisplay">
-      <div class="read-text" id="readText"></div>
-    </div>
-
-    <!-- Controls -->
-    <div class="controls">
-      <button class="ctrl-btn ctrl-play" id="btnPlay">▶ 朗读</button>
-      <button class="ctrl-btn ctrl-pause" id="btnPause" disabled>⏸ 暂停</button>
-      <button class="ctrl-btn ctrl-stop" id="btnStop" disabled>⏹ 停止</button>
-      <button class="ctrl-btn ctrl-dl" id="btnDownload" disabled>⬇ 下载</button>
-    </div>
-
-    <!-- Status -->
-    <div class="status-bar">
-      <span class="status-dot" id="statusDot"></span>
-      <span id="statusText">就绪</span>
-    </div>
-  </div>
-
-  <!-- History Card -->
-  <div class="card" id="historyCard" style="display:none;">
-    <div class="card-title">📋 历史记录</div>
-    <div class="history-list" id="historyList"></div>
-    <div style="text-align:center;margin-top:8px;font-size:12px;">
-      <button class="import-btn" id="btnClearHistory" style="color:var(--danger);">清空历史</button>
-    </div>
-  </div>
-
-  <!-- Footer -->
-  <div class="footer">
-    纯前端 · 文字不上传服务器 · 免费使用
   </div>
 </div>
-
-<!-- Toast -->
 <div class="toast" id="toast"></div>
 
-<!-- Modal -->
-<div class="modal-overlay" id="modalOverlay">
+<!-- 设置弹窗 -->
+<div class="modal-overlay" id="settingsModal">
   <div class="modal">
-    <h3 id="modalTitle">下载音频</h3>
-    <p id="modalBody">点击下方按钮录制朗读内容为音频文件。</p>
-    <button class="mbtn mbtn-primary" id="modalConfirm">开始录制</button>
-    <button class="mbtn mbtn-sec" id="modalCancel">取消</button>
+    <h2>⚙️ API 配置</h2>
+    <label>LLM API Key（Sensenova DeepSeek）</label>
+    <input id="llmKey" type="password" placeholder="sk-xxx">
+    <label>LLM API 地址</label>
+    <input id="llmBase" placeholder="https://token.sensenova.cn/v1">
+    <label>LLM 模型</label>
+    <input id="llmModel" placeholder="deepseek-v4-flash">
+    <label>图片 API Key（Doubao Seedream）</label>
+    <input id="imgKey" type="password" placeholder="doubao-api-key">
+    <label>图片 API 地址</label>
+    <input id="imgBase" placeholder="https://ark.cn-beijing.volces.com/api/v3">
+    <label>图片模型</label>
+    <input id="imgModel" placeholder="doubao-seedream-4-5-251128">
+    <div class="modal-actions">
+      <button onclick="closeSettings()">取消</button>
+      <button class="save-btn" onclick="saveSettings()">保存</button>
+    </div>
   </div>
 </div>
 
-<!-- Hidden file input -->
-<input type="file" id="fileInput" accept=".txt">
-
 <script>
-(function() {
-  'use strict';
+/* ========== 设置 ========== */
+const DEFAULTS = {
+  llmKey: '', llmBase: 'https://token.sensenova.cn/v1', llmModel: 'deepseek-v4-flash',
+  imgKey: '', imgBase: 'https://ark.cn-beijing.volces.com/api/v3', imgModel: 'doubao-seedream-4-5-251128'
+};
 
-  // ========== DOM refs ==========
-  const textInput = document.getElementById('textInput');
-  const charCount = document.getElementById('charCount');
-  const progressBar = document.getElementById('progressBar');
-  const progressText = document.getElementById('progressText');
-  const voiceDisplay = document.getElementById('voiceDisplay');
-  const btnPlay = document.getElementById('btnPlay');
-  const btnPause = document.getElementById('btnPause');
-  const btnStop = document.getElementById('btnStop');
-  const btnDownload = document.getElementById('btnDownload');
-  const btnHistory = document.getElementById('btnHistory');
-  const btnDarkMode = document.getElementById('btnDarkMode');
-  const btnImportFile = document.getElementById('btnImportFile');
-  const btnFilePicker = document.getElementById('btnFilePicker');
-  const btnClearHistory = document.getElementById('btnClearHistory');
-  const rateSlider = document.getElementById('rateSlider');
-  const pitchSlider = document.getElementById('pitchSlider');
-  const rateVal = document.getElementById('rateVal');
-  const pitchVal = document.getElementById('pitchVal');
-  const voiceGrid = document.getElementById('voiceGrid');
-  const statusDot = document.getElementById('statusDot');
-  const statusText = document.getElementById('statusText');
-  const waveform = document.getElementById('waveform');
-  const readDisplay = document.getElementById('readDisplay');
-  const readText = document.getElementById('readText');
-  const fileInput = document.getElementById('fileInput');
-  const fileStatus = document.getElementById('fileStatus');
-  const historyCard = document.getElementById('historyCard');
-  const historyList = document.getElementById('historyList');
-  const toast = document.getElementById('toast');
-  const modalOverlay = document.getElementById('modalOverlay');
-  const modalTitle = document.getElementById('modalTitle');
-  const modalBody = document.getElementById('modalBody');
-  const modalConfirm = document.getElementById('modalConfirm');
-  const modalCancel = document.getElementById('modalCancel');
+function loadSettings() {
+  const s = JSON.parse(localStorage.getItem('cf_settings') || '{}');
+  Object.keys(DEFAULTS).forEach(k => {
+    document.getElementById(k === 'llmKey' ? 'llmKey' : k === 'imgKey' ? 'imgKey' :
+      k === 'llmBase' ? 'llmBase' : k === 'llmModel' ? 'llmModel' :
+      k === 'imgBase' ? 'imgBase' : k === 'imgModel' ? 'imgModel' : '').value = s[k] || DEFAULTS[k];
+  });
+}
+function showSettings(){document.getElementById('settingsModal').classList.add('active')}
+function closeSettings(){document.getElementById('settingsModal').classList.remove('active')}
+function saveSettings(){
+  const s = {};
+  Object.keys(DEFAULTS).forEach(k => {
+    const el = document.getElementById(k === 'llmKey' ? 'llmKey' : k === 'imgKey' ? 'imgKey' :
+      k === 'llmBase' ? 'llmBase' : k === 'llmModel' ? 'llmModel' :
+      k === 'imgBase' ? 'imgBase' : k === 'imgModel' ? 'imgModel' : '');
+    s[k] = el.value || DEFAULTS[k];
+  });
+  localStorage.setItem('cf_settings', JSON.stringify(s));
+  closeSettings();
+  showToast('设置已保存');
+}
+function getCfg(k){const s=JSON.parse(localStorage.getItem('cf_settings')||'{}');return s[k]||DEFAULTS[k];}
 
-  const MAX_CHARS = 10000;
-  const synth = window.speechSynthesis;
+/* ========== 工具 ========== */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+function setBusy(busy, label) {
+  document.getElementById('spinner').style.display = busy ? 'block' : 'none';
+  document.getElementById('statusText').textContent = label || (busy ? '处理中...' : '就绪');
+  document.querySelectorAll('.platform-bar .btn').forEach(b => b.disabled = busy);
+}
+function escapeHtml(t){const d=document.createElement('div');d.textContent=t;return d.innerHTML}
+document.getElementById('contentInput').addEventListener('input', function() {
+  document.getElementById('charCount').textContent = this.value.length;
+});
 
-  // ========== State ==========
-  let isSpeaking = false;
-  let isPaused = false;
-  let isDark = localStorage.getItem('tts-dark') === 'true';
-  let currentVoiceName = localStorage.getItem('tts-voice') || '';
-  let history = JSON.parse(localStorage.getItem('tts-history') || '[]');
-  let utterances = [];
-  let currentIdx = 0;
-  let allSentences = [];
-  let wordsRanges = []; // [{start, end, text}] for word-level highlighting
-  let previewTimer = null;
-  let isRecording = false;
-  let mediaRecorder = null;
-  let recordedChunks = [];
+/* ========== LLM 调用 ========== */
+async function callLLM(system, user, temp) {
+  const key = getCfg('llmKey');
+  if (!key) { showToast('请先配置 API Key（⚙️ 设置）'); throw new Error('no key'); }
+  const resp = await fetch(getCfg('llmBase') + '/chat/completions', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json','Authorization':'Bearer '+key},
+    body: JSON.stringify({
+      model: getCfg('llmModel'),
+      messages: [{role:'system',content:system},{role:'user',content:user}],
+      temperature: temp || 0.3,
+      max_tokens: 4096
+    })
+  });
+  const data = await resp.json();
+  if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
+  return data.choices[0].message.content;
+}
 
-  // ========== Init ==========
-  if (isDark) document.body.classList.add('dark');
-  updateHistoryUI();
-  populateVoices();
-  updateCharCount();
-  setupRatePitch();
-  loadLastText();
+/* ========== 生图 ========== */
+async function generateImage(prompt) {
+  const key = getCfg('imgKey');
+  if (!key) { showToast('请配置图片 API Key'); throw new Error('no img key'); }
+  const resp = await fetch(getCfg('imgBase') + '/images/generations', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json','Authorization':'Bearer '+key},
+    body: JSON.stringify({
+      model: getCfg('imgModel'),
+      prompt: prompt,
+      size: '1920x1920',
+      n: 1
+    })
+  });
+  const data = await resp.json();
+  if (data.error) throw new Error(JSON.stringify(data.error));
+  const url = data.data[0].url || data.data[0].b64_json;
+  if (url && url.startsWith('data:')) return url;
+  // fetch image url and convert to blob URL
+  const imgResp = await fetch(url);
+  const blob = await imgResp.blob();
+  return URL.createObjectURL(blob);
+}
 
-  if (synth.onvoiceschanged !== undefined) {
-    synth.onvoiceschanged = populateVoices;
-  }
+/* ========== 下载 ========== */
+function downloadText(text, filename) {
+  const blob = new Blob([text], {type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
 
-  // ========== Char count ==========
-  textInput.addEventListener('input', updateCharCount);
-  function updateCharCount() {
-    let len = textInput.value.length;
-    if (len > MAX_CHARS) {
-      textInput.value = textInput.value.substring(0, MAX_CHARS);
-      len = MAX_CHARS;
+/* ========== 转换主函数 ========== */
+async function convert(platform) {
+  const title = document.getElementById('titleInput').value.trim() || '未命名文章';
+  const content = document.getElementById('contentInput').value.trim();
+  if (!content) { showToast('请先粘贴文章内容'); return; }
+
+  setBusy(true, platform === 'video' ? '生成视频素材...' : '改写中...');
+  document.getElementById('statusLabel').textContent = '处理中';
+  const preview = document.getElementById('preview');
+  preview.className = 'preview-area';
+  preview.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted)">⏳ 生成中...</div>';
+
+  const names = { wechat: '公众号', toutiao: '头条号', xiaohongshu: '小红书', video: '视频' };
+
+  try {
+    let result;
+    switch(platform) {
+      case 'wechat': result = await convertWechat(title, content); break;
+      case 'toutiao': result = await convertToutiao(title, content); break;
+      case 'xiaohongshu': result = await convertXiaohongshu(title, content); break;
+      case 'video': result = await convertVideo(title, content); break;
     }
-    charCount.textContent = len;
-    saveLastText();
+    renderResult(platform, result, title);
+    document.getElementById('statusLabel').textContent = names[platform] + ' 就绪';
+    showToast(names[platform] + ' 生成完成');
+  } catch(e) {
+    showToast('错误: ' + e.message);
+    preview.innerHTML = '<div style="text-align:center;padding:40px;color:#e17055">❌ ' + escapeHtml(e.message) + '</div>';
   }
+  setBusy(false);
+}
 
-  // ========== Save/Load last text ==========
-  function saveLastText() {
-    try { localStorage.setItem('tts-lasttext', textInput.value); } catch(e) {}
+/* ========== 公众号 ========== */
+async function convertWechat(title, content) {
+  const prompt = `你是一个公众号文章写手。请把以下原文改写成公众号风格文章。
+
+原文标题：${title}
+原文内容：${content}
+
+要求：
+1. 口语化、接地气，像朋友在聊天
+2. 开头有钩子，能吸引人读下去
+3. 分段清晰，每段不超5行
+4. 去AI味：不要「在当今这个/值得注意的是/毋庸置疑」这些废话
+5. 保留关键数据
+6. 加小标题（用 ## 标记）
+7. 结尾有互动引导
+
+直接输出文章全文，不需要解释。`;
+
+  const text = await callLLM('你是一个资深公众号运营，写接地气的文章', prompt);
+  
+  // 审校步骤
+  const reviewPrompt = `请审校以下公众号文章，按6个维度打分（1-5分），只输出JSON：
+{"score":总分,"issues":["问题1","问题2"],"revised_text":"修改后的全文"}
+
+禁用词汇：请注意、值得一提的是、毋庸置疑、在当今这个、随着、随着科技的、随着时代的、随着AI的
+
+文章：
+${text}`;
+  
+  let finalText = text;
+  try {
+    const review = await callLLM('你是严格的审校编辑', reviewPrompt);
+    const parsed = JSON.parse(review);
+    if (parsed.revised_text) finalText = parsed.revised_text;
+  } catch(e) { /* use original */ }
+
+  return { title, content: finalText };
+}
+
+/* ========== 头条号 ========== */
+async function convertToutiao(title, content) {
+  const prompt = `把以下原文改写成头条号风格文章。
+
+原文标题：${title}
+原文内容：${content}
+
+要求：
+1. 标题党风格但不过分夸张
+2. 开头有冲击力，直接抛观点或数据
+3. 分段清晰，多用短句
+4. 去AI味，不用假大空的套话
+5. 保留关键数据
+6. 结尾引发讨论
+
+直接输出文章全文。`;
+
+  const text = await callLLM('你是一个头条号爆款写手', prompt);
+  return { title, content: text };
+}
+
+/* ========== 小红书 ========== */
+async function convertXiaohongshu(title, content) {
+  const prompt = `将以下原文改写成小红书图文笔记。输出JSON数组，每个元素是一张slide：
+[{"text":"笔记正文（包含标题、正文、标签）","image_prompt":"生图提示词"}]
+
+原文标题：${title}
+原文内容：${content}
+
+要求：
+1. 第一张slide是封面（大标题+引言），后面是正文
+2. 6-8张slide
+3. 口语化，有个人体验感
+4. 每张slide的image_prompt写清楚画面描述（干净、高级感、小红书风格）
+5. 末尾加相关话题标签（#xxx）
+6. 去AI味
+
+只输出JSON数组，不要其他文字。`;
+
+  let jsonText = await callLLM('你是小红书爆款笔记写手', prompt, 0.6);
+  // Parse JSON
+  let slides;
+  try { slides = JSON.parse(jsonText); } catch(e) {
+    const m = jsonText.match(/\[[\s\S]*\]/);
+    if (m) slides = JSON.parse(m[0]); else throw new Error('JSON parse failed');
   }
-  function loadLastText() {
+  if (!Array.isArray(slides)) throw new Error('格式错误');
+
+  // Generate images
+  const images = [];
+  for (let i = 0; i < slides.length; i++) {
+    updateStatus(`生成图片 ${i+1}/${slides.length}...`);
+    const imgPrompt = slides[i].image_prompt + ', 小红书风格, 干净, 高级感, 知识卡片, 1920x1920';
     try {
-      const saved = localStorage.getItem('tts-lasttext');
-      if (saved) { textInput.value = saved; updateCharCount(); }
-    } catch(e) {}
-  }
-
-  // ========== Rate/Pitch ==========
-  function setupRatePitch() {
-    rateSlider.addEventListener('input', () => {
-      rateVal.textContent = parseFloat(rateSlider.value).toFixed(1) + 'x';
-    });
-    pitchSlider.addEventListener('input', () => {
-      pitchVal.textContent = parseFloat(pitchSlider.value).toFixed(1);
-    });
-  }
-
-  // ========== Voices ==========
-  function getLangPriority(lang) {
-    if (!lang) return -1;
-    // zh-CN gets highest priority for same-name dedup
-    const l = lang.toLowerCase();
-    if (l === 'zh-cn' || l === 'zh-hans-cn' || l === 'zh_cn') return 10;
-    if (l === 'zh-tw' || l === 'zh-hk' || l === 'zh') return 8;
-    if (l.startsWith('zh')) return 7;
-    if (l.startsWith('en')) return 3;
-    if (l.startsWith('ja') || l.startsWith('ko')) return 2;
-    return 1;
-  }
-
-  function detectGender(name, uri) {
-    const n = (name + ' ' + uri).toLowerCase();
-    if (/\b(female|girl|woman|feminine|xian|premium)\b/.test(n)) return '♀';
-    if (/\b(male|boy|man|masculine)\b/.test(n)) return '♂';
-    return '🎤';
-  }
-
-  function populateVoices() {
-    const allVoices = synth.getVoices();
-    voiceGrid.innerHTML = '';
-    if (allVoices.length === 0) {
-      voiceGrid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:12px;color:var(--text3);font-size:13px;">正在加载声音列表…</div>';
-      return;
+      const url = await generateImage(imgPrompt);
+      images.push(url);
+    } catch(e) {
+      images.push(null);
     }
+  }
 
-    // Deduplicate by voice name, keeping the best lang variant
-    const voiceMap = new Map();
-    for (const v of allVoices) {
-      const key = v.name.trim();
-      if (!voiceMap.has(key)) {
-        voiceMap.set(key, v);
-      } else {
-        const existing = voiceMap.get(key);
-        if (getLangPriority(v.lang) > getLangPriority(existing.lang)) {
-          voiceMap.set(key, v);
-        }
-      }
-    }
+  return { title, slides, images };
+}
 
-    const voices = Array.from(voiceMap.values());
+/* ========== 视频 ========== */
+async function convertVideo(title, content) {
+  const prompt = `把以下原文改写成视频口播稿。输出JSON数组，每个元素一个节拍：
+[{"narration":"口播文字","visual":"画面描述"}]
 
-    // Sort: Chinese first
-    const zh = voices.filter(v => v.lang && v.lang.startsWith('zh'));
-    const other = voices.filter(v => !v.lang || !v.lang.startsWith('zh'));
-    const sorted = [...zh, ...other];
+原文标题：${title}
+原文内容：${content}
 
-    // Show top 6 initially, rest with "more" button
-    const showAll = voiceGrid.dataset.showAll === 'true';
-    const display = showAll ? sorted : sorted.slice(0, 6);
-    const hasMore = sorted.length > 6;
+规则：
+- 6-10个节拍
+- 口语化短句，用第二人称「你」
+- 开头3秒有钩子
+- 每节拍visual写清楚屏幕画面
+- 保留关键数据
 
-    display.forEach(v => {
-      const div = document.createElement('div');
-      div.className = 'voice-item' + (v.name === currentVoiceName ? ' selected' : '');
-      div.dataset.name = v.name;
-      const gender = detectGender(v.name, v.voiceURI);
-      div.innerHTML = `
-        <div class="vicon">${gender}</div>
-        <div class="vinfo">
-          <div class="vname">${escapeHtml(v.name)}</div>
-          <div class="vlang">${v.lang || '未知'}</div>
-        </div>
-        <button class="preview-btn" title="试听">▶</button>
-      `;
-      div.addEventListener('click', (e) => {
-        if (e.target.closest('.preview-btn')) return;
-        selectVoice(v.name);
+只输出JSON数组，不要其他文字。`;
+
+  let jsonText = await callLLM('你是视频口播稿编剧', prompt, 0.6);
+  let beats;
+  try { beats = JSON.parse(jsonText); } catch(e) {
+    const m = jsonText.match(/\[[\s\S]*\]/);
+    if (m) beats = JSON.parse(m[0]); else throw new Error('JSON parse failed');
+  }
+  if (!Array.isArray(beats)) throw new Error('格式错误');
+
+  // Build HTML presentation
+  const safeTitle = escapeHtml(title);
+  let slidesHtml = '';
+  beats.forEach((b, i) => {
+    slidesHtml += `<section class="slide" data-beat="${i}">
+  <div class="slide-content">
+    <div class="visual-area">
+      <p class="visual-desc">${escapeHtml(b.visual || '')}</p>
+    </div>
+    <div class="narration-bar">
+      <span class="beat-num">${i+1}/${beats.length}</span>
+      <p class="narration-text">${escapeHtml(b.narration || '')}</p>
+    </div>
+  </div>
+</section>`;
+  });
+
+  const videoHtml = `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>${safeTitle} — 视频录制</title><style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC",sans-serif;background:#1a1a2e;color:#fff}
+.presentation{height:100vh;width:100vw;position:relative;overflow:hidden}
+.slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s;padding:60px}
+.slide.active{opacity:1;visibility:visible}
+.slide-content{width:100%;height:100%;max-width:1400px;margin:0 auto;display:flex;flex-direction:column;gap:30px}
+.visual-area{flex:1;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#16213e 0%,#0f3460 100%);border-radius:24px;padding:60px;position:relative;overflow:hidden}
+.visual-area::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 50%,rgba(183,138,86,.08) 0%,transparent 70%);pointer-events:none}
+.visual-desc{font-size:24px;line-height:1.6;color:rgba(255,255,255,.7);text-align:center;max-width:900px;letter-spacing:.5px}
+.narration-bar{background:rgba(255,255,255,.06);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:20px 32px;display:flex;align-items:flex-start;gap:16px;flex-shrink:0}
+.beat-num{font-size:14px;font-weight:600;color:#b78a56;white-space:nowrap;padding-top:2px;flex-shrink:0;min-width:48px}
+.narration-text{font-size:18px;line-height:1.7;color:rgba(255,255,255,.9)}
+.controls{position:fixed;bottom:30px;right:30px;display:flex;gap:8px;z-index:100;font-size:13px}
+.controls button{padding:8px 18px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.5);color:#fff;cursor:pointer;font-family:inherit;font-size:13px;backdrop-filter:blur(10px);transition:all .15s}
+.controls button:hover{background:rgba(183,138,86,.3);border-color:#b78a56}
+.slide:first-child .visual-area{background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%)}
+.slide:first-child h1{font-size:64px;font-weight:700;color:#fff;margin-bottom:16px}
+.slide:first-child .subtitle{font-size:24px;color:rgba(255,255,255,.5)}
+</style></head><body>
+<div class="presentation" id="presentation">${slidesHtml}</div>
+<div class="controls" id="controls">
+  <button onclick="prevSlide()">◀ 上一页</button>
+  <button onclick="nextSlide()">下一页 ▶</button>
+  <span style="color:rgba(255,255,255,.4);font-size:12px;line-height:36px">空格/右方向键下一页</span>
+</div>
+<script>let current=0;const slides=document.querySelectorAll('.slide');function showSlide(n){slides.forEach(s=>s.classList.remove('active'));current=Math.max(0,Math.min(n,slides.length-1));slides[current].classList.add('active')}function nextSlide(){showSlide(current+1)}function prevSlide(){showSlide(current-1)}showSlide(0);document.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowRight'){e.preventDefault();nextSlide()}if(e.code==='ArrowLeft'){e.preventDefault();prevSlide()}})</script>
+</body></html>`;
+
+  const scriptPreview = beats.map(b => `[${beats.indexOf(b)+1}] ${(b.narration||'').substring(0,60)}...`).join('\n');
+
+  return { title, beats, scriptPreview, videoHtml };
+}
+
+/* ========== 渲染结果 ========== */
+function renderResult(platform, data, title) {
+  const preview = document.getElementById('preview');
+  const tagClass = {wechat:'tag-wechat',toutiao:'tag-toutiao',xiaohongshu:'tag-xhs',video:'tag-video'};
+  const tagName = {wechat:'📣 公众号',toutiao:'🔥 头条号',xiaohongshu:'📕 小红书',video:'🎬 视频'};
+  let html = `<span class="platform-tag ${tagClass[platform]}">${tagName[platform]}</span>\n`;
+
+  if (platform === 'xiaohongshu') {
+    html += `<h2 style="font-size:18px;margin-bottom:12px">${escapeHtml(data.title || title)}</h2>`;
+    if (data.slides) {
+      html += `<div class="xhs-grid">`;
+      data.slides.forEach((s, i) => {
+        html += `<div class="xhs-card">
+          <div class="slide-idx" style="padding:4px 8px">📄 第${i+1}张</div>
+          ${data.images && data.images[i] ? `<img class="card-img" src="${data.images[i]}" alt="slide ${i+1}">` : ''}
+          <div class="card-text">${escapeHtml(s.text.substring(0, 100))}${s.text.length > 100 ? '...' : ''}</div>
+        </div>`;
       });
-      const previewBtn = div.querySelector('.preview-btn');
-      if (previewBtn) {
-        previewBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          previewVoice(v.name);
-        });
-      }
-      voiceGrid.appendChild(div);
-    });
-
-    if (hasMore && !showAll) {
-      const more = document.createElement('div');
-      more.className = 'voice-more';
-      more.textContent = `显示全部 ${sorted.length} 个声音 ▼`;
-      more.addEventListener('click', () => {
-        voiceGrid.dataset.showAll = 'true';
-        populateVoices();
-      });
-      voiceGrid.appendChild(more);
-    } else if (hasMore && showAll) {
-      const less = document.createElement('div');
-      less.className = 'voice-more';
-      less.textContent = '收起 ▲';
-      less.addEventListener('click', () => {
-        voiceGrid.dataset.showAll = 'false';
-        populateVoices();
-      });
-      voiceGrid.appendChild(less);
+      html += `</div>`;
     }
-
-    // If no current selection but zh voices exist, auto-select first zh
-    if (!currentVoiceName && zh.length > 0) {
-      selectVoice(zh[0].name);
-    }
-  }
-
-  // Simple HTML escape for voice names (some contain <>&)
-  function escapeHtml(str) {
-    const map = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
-    return str.replace(/[&<>"']/g, ch => map[ch]);
-  }
-
-  function selectVoice(name) {
-    currentVoiceName = name;
-    localStorage.setItem('tts-voice', name);
-    document.querySelectorAll('.voice-item').forEach(el => {
-      el.classList.toggle('selected', el.dataset.name === name);
-    });
-    // Update display
-    const v = synth.getVoices().find(vv => vv.name === name);
-    voiceDisplay.textContent = v ? `${v.name}` : '';
-  }
-
-  function previewVoice(name) {
-    if (previewTimer) { clearTimeout(previewTimer); synth.cancel(); }
-    const v = synth.getVoices().find(vv => vv.name === name);
-    if (!v) { showToast('❌ 未找到该声音'); return; }
-    const u = new SpeechSynthesisUtterance('你好，欢迎使用文字转语音工具。');
-    u.voice = v;
-    u.rate = 0.9;
-    u.lang = v.lang && v.lang.startsWith('zh') ? v.lang : 'zh-CN';
-    let started = false;
-    const tId = setTimeout(() => {
-      if (!started) {
-        synth.cancel();
-        showToast('⚠️ 该声音目前不可用（可能未下载），请换一个试试');
-        voiceDisplay.textContent = '';
-        previewTimer = null;
-      }
-    }, 3000);
-    u.onstart = () => { started = true; };
-    u.onend = () => { clearTimeout(tId); previewTimer = null; };
-    u.onerror = () => { clearTimeout(tId); showToast('❌ 该声音无法使用'); previewTimer = null; };
-    synth.speak(u);
-    previewTimer = tId;
-  }
-
-  // ========== Tab switching ==========
-  document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
-      document.getElementById('tab' + btn.dataset.tab.charAt(0).toUpperCase() + btn.dataset.tab.slice(1)).style.display = 'block';
-    });
-  });
-
-  btnImportFile.addEventListener('click', () => fileInput.click());
-  btnFilePicker.addEventListener('click', () => fileInput.click());
-  fileInput.addEventListener('change', (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      textInput.value = ev.target.result;
-      updateCharCount();
-      fileStatus.textContent = `已加载: ${file.name} (${(file.size/1024).toFixed(1)}KB)`;
-      // Switch to input tab
-      document.querySelectorAll('.tab-btn')[0].click();
-      showToast('文件已导入');
-    };
-    reader.readAsText(file, 'UTF-8');
-  });
-
-  // ========== Sentence splitting ==========
-  function splitSentences(text) {
-    // Split by Chinese/English punctuation and newlines
-    const raw = text.match(/[^。！？\n.!?]+[。！？\n.!?]?/g) || [text];
-    const result = [];
-    let buffer = '';
-    for (const s of raw) {
-      const trimmed = s.trim();
-      if (!trimmed) continue;
-      if ((buffer + trimmed).length > 200 && buffer.length > 0) {
-        result.push(buffer.trim());
-        buffer = trimmed;
-      } else {
-        buffer += trimmed;
-      }
-    }
-    if (buffer.trim()) result.push(buffer.trim());
-    return result.length > 0 ? result : [text.trim()];
-  }
-
-  // ========== Build word ranges from sentence ==========
-  function buildWordRanges(sentence) {
-    // Split sentence into word-like chunks (Chinese chars + English words + numbers)
-    const chars = [];
-    let word = '';
-    for (const ch of sentence) {
-      if (/[\u4e00-\u9fff]/.test(ch)) {
-        if (word) { chars.push({text: word, isWord: true}); word = ''; }
-        chars.push({text: ch, isWord: true});
-      } else if (/[a-zA-Z0-9]/.test(ch)) {
-        word += ch;
-      } else if (/[\s]/.test(ch)) {
-        if (word) { chars.push({text: word, isWord: true}); word = ''; }
-        chars.push({text: ch, isWord: false});
-      } else {
-        if (word) { chars.push({text: word, isWord: true}); word = ''; }
-        chars.push({text: ch, isWord: false});
-      }
-    }
-    if (word) chars.push({text: word, isWord: true});
-    return chars.filter(c => c.text.length > 0);
-  }
-
-  // ========== Start speaking ==========
-  function startSpeaking(text) {
-    synth.cancel();
-    if (!text.trim()) { setStatus('就绪', ''); return; }
-
-    allSentences = splitSentences(text);
-    if (allSentences.length === 0) return;
-
-    const rate = parseFloat(rateSlider.value);
-    const pitch = parseFloat(pitchSlider.value);
-
-    utterances = allSentences.map((sent, idx) => {
-      const u = new SpeechSynthesisUtterance(sent);
-      u.rate = rate;
-      u.pitch = pitch;
-      u.lang = 'zh-CN';
-      if (currentVoiceName) {
-        const found = synth.getVoices().find(v => v.name === currentVoiceName);
-        if (found) u.voice = found;
-      }
-
-      u.onstart = () => {
-        currentIdx = idx;
-        updateProgress(idx);
-        highlightSentence(idx);
-        waveform.classList.add('active');
-        readDisplay.classList.add('active');
-        setStatus(`朗读中 (${idx+1}/${allSentences.length})`, 'active');
-        updateButtons(true, false);
-      };
-      u.onend = () => {
-        if (idx >= allSentences.length - 1) {
-          finishPlayback();
-        }
-      };
-      u.onerror = (e) => {
-        console.warn('语音错误', e);
-        if (idx < allSentences.length - 1) {
-          // Skip this segment
-        } else {
-          finishPlayback();
-        }
-      };
-      return u;
-    });
-
-    currentIdx = 0;
-    isSpeaking = true;
-    isPaused = false;
-
-    // Show the full text in read display
-    renderReadDisplay(text);
-    highlightSentence(0);
-
-    synth.speak(utterances[0]);
-    waveform.classList.add('active');
-    readDisplay.classList.add('active');
-    setStatus('朗读中…', 'active');
-    updateButtons(true, false);
-
-    btnDownload.disabled = true;
-  }
-
-  function finishPlayback() {
-    isSpeaking = false;
-    isPaused = false;
-    setStatus('朗读完成 ✓', '');
-    updateButtons(false, false);
-    updateProgress(-1);
-    waveform.classList.remove('active');
-
-    // Delay read display removal so user can see last sentence
-    setTimeout(() => {
-      if (!isSpeaking) {
-        readDisplay.classList.remove('active');
-      }
-    }, 2000);
-
-    btnDownload.disabled = false;
-  }
-
-  // ========== Highlight ==========
-  function renderReadDisplay(fullText) {
-    readText.innerHTML = '';
-    allSentences.forEach((sent, idx) => {
-      const span = document.createElement('span');
-      span.className = 'sentence';
-      span.dataset.idx = idx;
-      span.textContent = sent;
-      readText.appendChild(span);
-    });
-  }
-
-  function highlightSentence(idx) {
-    const sentences = readText.querySelectorAll('.sentence');
-    sentences.forEach((el, i) => {
-      el.style.background = i === idx ? 'var(--primary-light)' : 'transparent';
-      el.style.color = i === idx ? 'var(--primary)' : '';
-      el.style.fontWeight = i === idx ? '600' : '400';
-      el.style.borderRadius = '3px';
-      el.style.padding = i === idx ? '1px 3px' : '0';
-    });
-    // Auto scroll
-    if (sentences[idx]) {
-      sentences[idx].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    }
-  }
-
-  // ========== Pause/Resume ==========
-  function togglePause() {
-    if (isPaused) {
-      synth.resume();
-      isPaused = false;
-      waveform.classList.add('active');
-      setStatus('朗读中…', 'active');
-      btnPause.textContent = '⏸ 暂停';
-      btnPause.className = 'ctrl-btn ctrl-pause';
-    } else {
-      synth.pause();
-      isPaused = true;
-      waveform.classList.remove('active');
-      setStatus('已暂停', 'paused');
-      btnPause.textContent = '▶ 继续';
-      btnPause.className = 'ctrl-btn ctrl-play';
-    }
-  }
-
-  // ========== Stop ==========
-  function stopSpeaking() {
-    synth.cancel();
-    isSpeaking = false;
-    isPaused = false;
-    waveform.classList.remove('active');
-    readDisplay.classList.remove('active');
-    setStatus('已停止', '');
-    updateButtons(false, false);
-    updateProgress(-1);
-    btnPause.textContent = '⏸ 暂停';
-    btnPause.className = 'ctrl-btn ctrl-pause';
-    btnDownload.disabled = false;
-  }
-
-  // ========== UI updates ==========
-  function updateButtons(speaking, paused) {
-    btnPlay.disabled = speaking;
-    btnPause.disabled = !speaking;
-    btnStop.disabled = !speaking;
-    if (!speaking) {
-      btnPause.textContent = '⏸ 暂停';
-      btnPause.className = 'ctrl-btn ctrl-pause';
-    }
-  }
-
-  function setStatus(text, type) {
-    statusText.textContent = text;
-    statusDot.className = 'status-dot' + (type ? ' ' + type : '');
-  }
-
-  function updateProgress(idx) {
-    if (idx < 0 || utterances.length === 0) {
-      progressBar.style.width = '0%';
-      progressText.textContent = '准备就绪';
-      return;
-    }
-    const pct = ((idx + 1) / utterances.length) * 100;
-    progressBar.style.width = pct + '%';
-    progressText.textContent = `${Math.round(pct)}% (${idx+1}/${utterances.length}句)`;
-  }
-
-  // ========== Button bindings ==========
-  btnPlay.addEventListener('click', () => {
-    const text = textInput.value.trim();
-    if (!text) {
-      textInput.focus();
-      textInput.style.borderColor = 'var(--danger)';
-      setTimeout(() => textInput.style.borderColor = '', 800);
-      showToast('请输入文字');
-      return;
-    }
-    startSpeaking(text);
-  });
-
-  btnPause.addEventListener('click', togglePause);
-  btnStop.addEventListener('click', stopSpeaking);
-
-  // ========== Download ==========
-  btnDownload.addEventListener('click', () => {
-    if (!textInput.value.trim()) {
-      showToast('请先输入文字');
-      return;
-    }
-    showDownloadModal();
-  });
-
-  function showDownloadModal() {
-    modalTitle.textContent = '⬇ 下载音频文件';
-    modalBody.innerHTML = `
-      <strong>注意：</strong>浏览器语音无法直接保存为文件。<br><br>
-      点击下方按钮后，系统将播放朗读内容并自动录制为音频文件。<br><br>
-      📌 <strong>录制方法：</strong>
-      <ol style="margin:8px 0 0 20px;line-height:1.8;">
-        <li>点击「开始录制」</li>
-        <li>在弹出的分享提示中选择<strong>「整个屏幕」</strong>或<strong>「当前窗口」</strong></li>
-        <li>勾选 <strong>「分享音频」</strong>（重要！）</li>
-        <li>点击分享后，朗读会自动开始并录制</li>
-        <li>完成后自动下载 .webm 音频文件</li>
+    const txt = data.slides ? data.slides.map((s,i)=>`【第${i+1}张】\n${s.text}`).join('\n\n') : '';
+    html += `<button class="btn" style="margin-top:8px" onclick="downloadText(${JSON.stringify(txt)},'xiaohongshu-${title}.txt')">📥 下载全文</button>`;
+  } else if (platform === 'video') {
+    html += `<h2 style="font-size:16px;margin-bottom:8px">${escapeHtml(data.title || title)}</h2>`;
+    html += `<div class="video-card">
+      <p><strong>🎬 录屏就绪</strong></p>
+      <ol>
+        <li>点击下方按钮下载 HTML 录制页面</li>
+        <li>在 Chrome 中：<code>open -a 'Google Chrome' --args --kiosk '下载的/index.html'</code></li>
+        <li>按 <kbd style="background:#eee;padding:2px 6px;border-radius:4px;font-size:12px">空格</kbd> 翻页，录屏</li>
       </ol>
-      <p style="margin-top:10px;font-size:13px;color:var(--warning);">
-        ⚠️ 如不勾选音频选项，录制的文件将没有声音
-      </p>
-    `;
-    modalConfirm.textContent = '🎙 开始录制';
-    modalOverlay.classList.add('show');
-  }
-
-  modalConfirm.addEventListener('click', async () => {
-    modalOverlay.classList.remove('show');
-    try {
-      await startRecording();
-    } catch (e) {
-      showToast('录制启动失败: ' + e.message);
-      btnDownload.disabled = false;
-    }
-  });
-
-  modalCancel.addEventListener('click', () => {
-    modalOverlay.classList.remove('show');
-  });
-
-  async function startRecording() {
-    const text = textInput.value.trim();
-    if (!text) return;
-
-    // Estimate recording duration
-    const wordCount = text.length;
-    const rate = parseFloat(rateSlider.value);
-    const estSeconds = (wordCount / 4) / rate; // ~4 chars/sec at 1x
-    const estMin = Math.ceil(estSeconds / 60);
-
-    // Ask user for screen share with audio
-    const stream = await navigator.mediaDevices.getDisplayMedia({
-      video: false,
-      audio: {
-        echoCancellation: false,
-        noiseSuppression: false,
-        sampleRate: 44100
-      }
-    });
-
-    // Check if audio track exists
-    const audioTrack = stream.getAudioTracks()[0];
-    if (!audioTrack) {
-      showToast('未检测到音频，请确保勾选了"分享音频"');
-      stream.getTracks().forEach(t => t.stop());
-      return;
-    }
-
-    recordedChunks = [];
-    const mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/webm;codecs=opus';
-    mediaRecorder = new MediaRecorder(stream, { mimeType });
-
-    mediaRecorder.ondataavailable = (e) => {
-      if (e.data.size > 0) recordedChunks.push(e.data);
-    };
-
-    mediaRecorder.onstop = () => {
-      stream.getTracks().forEach(t => t.stop());
-      const blob = new Blob(recordedChunks, { type: mimeType });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      const filename = `语音_${new Date().toISOString().slice(0,10)}.webm`;
-      a.download = filename;
-      a.click();
-      URL.revokeObjectURL(url);
-      btnDownload.classList.remove('recording');
-      btnDownload.textContent = '⬇ 下载';
-      btnDownload.disabled = false;
-      showToast(`✅ 下载完成: ${filename} (${(blob.size/1024).toFixed(0)}KB)`);
-      addHistory(text);
-    };
-
-    // Start recording
-    mediaRecorder.start();
-    btnDownload.classList.add('recording');
-    btnDownload.textContent = '🔴 录制中…';
-    btnDownload.disabled = true;
-    isRecording = true;
-
-    // Now start playback
-    startSpeaking(text);
-
-    // When speech ends, stop recording
-    const checkFinish = setInterval(() => {
-      if (!isSpeaking && isRecording) {
-        isRecording = false;
-        clearInterval(checkFinish);
-        setTimeout(() => {
-          if (mediaRecorder && mediaRecorder.state === 'recording') {
-            mediaRecorder.stop();
-          }
-        }, 500);
-      }
-    }, 200);
-
-    // Also handle user cancelling screen share
-    audioTrack.onended = () => {
-      if (mediaRecorder && mediaRecorder.state === 'recording') {
-        mediaRecorder.stop();
-      }
-      stopSpeaking();
-      isRecording = false;
-      btnDownload.classList.remove('recording');
-      btnDownload.textContent = '⬇ 下载';
-      btnDownload.disabled = false;
-    };
-  }
-
-  // ========== History ==========
-  function addHistory(text) {
-    const item = {
-      id: Date.now(),
-      text: text.substring(0, 100),
-      full: text,
-      time: new Date().toLocaleString()
-    };
-    history.unshift(item);
-    if (history.length > 50) history = history.slice(0, 50);
-    localStorage.setItem('tts-history', JSON.stringify(history));
-    updateHistoryUI();
-  }
-
-  function updateHistoryUI() {
-    historyList.innerHTML = '';
-    if (history.length === 0) {
-      historyList.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text3);font-size:14px;">暂无历史记录</div>';
-      historyCard.style.display = 'none';
-      return;
-    }
-    historyCard.style.display = 'block';
-    history.forEach(item => {
-      const div = document.createElement('div');
-      div.className = 'history-item';
-      div.innerHTML = `
-        <div class="htext" title="点击加载">${item.text}${item.text.length >= 100 ? '…' : ''}</div>
-        <div class="hmeta">${item.time}</div>
-        <button class="hdel" data-id="${item.id}">✕</button>
-      `;
-      div.querySelector('.htext').addEventListener('click', () => {
-        textInput.value = item.full || item.text;
-        updateCharCount();
-        historyCard.style.display = 'none';
-        showToast('已加载历史文字');
+      <button class="btn" style="margin-top:8px" onclick="downloadText(${JSON.stringify(data.videoHtml)},'video-${title}.html')">📥 下载录制页面</button>
+    </div>`;
+    if (data.beats) {
+      html += `<h3 style="font-size:14px;margin:12px 0 6px">🎤 口播稿（${data.beats.length}个节拍）</h3>`;
+      data.beats.forEach((b, i) => {
+        html += `<div class="slide-card" style="background:#fafaff">
+          <div class="slide-idx" style="color:#8e44ad">节拍 ${i+1}</div>
+          <strong style="font-size:13px">🎤 ${escapeHtml((b.narration||'').substring(0,80))}${(b.narration||'').length > 80 ? '...' : ''}</strong>
+          <p style="font-size:12px;color:var(--text-muted);margin-top:4px">🎨 ${escapeHtml((b.visual||'').substring(0,80))}${(b.visual||'').length > 80 ? '...' : ''}</p>
+        </div>`;
       });
-      div.querySelector('.hdel').addEventListener('click', (e) => {
-        e.stopPropagation();
-        history = history.filter(h => h.id !== item.id);
-        localStorage.setItem('tts-history', JSON.stringify(history));
-        updateHistoryUI();
-      });
-      historyList.appendChild(div);
-    });
+    }
+  } else {
+    // wechat / toutiao
+    html += `<h2 style="font-size:18px;margin-bottom:12px">${escapeHtml(data.title || title)}</h2>`;
+    html += `<pre>${escapeHtml(data.content)}</pre>`;
+    html += `<button class="btn" style="margin-top:12px" onclick="downloadText(${JSON.stringify(data.content)},'${platform}-${title}.md')">📥 下载全文</button>`;
   }
 
-  btnClearHistory.addEventListener('click', () => {
-    if (confirm('确定清空所有历史记录？')) {
-      history = [];
-      localStorage.setItem('tts-history', JSON.stringify(history));
-      updateHistoryUI();
-      showToast('已清空历史');
-    }
-  });
+  preview.innerHTML = html;
+  preview.className = 'preview-area';
+}
 
-  btnHistory.addEventListener('click', () => {
-    historyCard.style.display = historyCard.style.display === 'none' ? 'block' : 'none';
-  });
+/* ========== 状态更新 ========== */
+function updateStatus(msg) {
+  document.getElementById('statusText').textContent = msg;
+}
 
-  // ========== Dark mode ==========
-  btnDarkMode.addEventListener('click', () => {
-    isDark = !isDark;
-    document.body.classList.toggle('dark', isDark);
-    localStorage.setItem('tts-dark', isDark);
-    btnDarkMode.textContent = isDark ? '☀️' : '🌙';
-  });
-  btnDarkMode.textContent = isDark ? '☀️' : '🌙';
-
-  // ========== Toast ==========
-  let toastTimer = null;
-  function showToast(msg) {
-    toast.textContent = msg;
-    toast.classList.add('show');
-    if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
-  }
-
-  // ========== Keyboard shortcuts ==========
-  document.addEventListener('keydown', (e) => {
-    if (e.ctrlKey || e.metaKey) {
-      if (e.key === 'Enter') { e.preventDefault(); btnPlay.click(); }
-      if (e.key === '.') { e.preventDefault(); btnPause.click(); }
-    }
-    if (e.code === 'Space' && e.target === document.body) {
-      e.preventDefault();
-      if (isSpeaking) {
-        togglePause();
-      } else if (!btnPlay.disabled) {
-        btnPlay.click();
-      }
-    }
-  });
-
-  console.log('🔊 文字转语音 v2.0 已加载');
-})();
+// Init
+loadSettings();
 </script>
 </body>
 </html>
